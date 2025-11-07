@@ -4,7 +4,7 @@ const form = document.querySelector('form');
 
 const content = document.querySelector(".popup .content");
 form.addEventListener("submit", (e) => {
- 
+    
     e.preventDefault()
     const username = document.querySelector(".username").value;
     const pass = document.querySelector(".pw").value;
@@ -17,37 +17,43 @@ form.addEventListener("submit", (e) => {
     },
     body: data
    }
-   ).then(response => response.text())
+   ).then(response => response.json())
     .then(result => {
-      const username = JSON.parse(result).username;
-      const password = JSON.parse(result).password;
-
-       console.log(result);
+      const username = result.username;
+      const password = result.password;
+      
+      console.log(result);
       content.classList.add('active');
       container.classList.add('blur');
       content.innerHTML = `
-      <i class="fa-regular fa-circle-check"></i>
+      <i class="fa-regular fa-circle-xmark"></i>
       <h1 class="contenttext">Your Login is Successful</h1>
-      <h2 class="contenttext">Welcome, ${username}!</h2>
+      <h2 class="contenttext">Welcome, ${username}, ${password}</h2>
       `;
+      hapusPopup();
+     
  })
  .catch(error => {
       console.error('Error:', error);
       content.classList.add('active');
       container.classList.add('blur');
       content.innerHTML = `
-      <i class="fa-regular fa-circle-xmark"></i>
+       <i class="fa-regular fa-circle-xmark"></i>
       <h1 class="contenttext">Your Login is Failed</h1>
       <h2 class="contenttext">Please Try Again</h2>
       `;
+      hapusPopup();
     });
     })
-//     
-const close = document.querySelector(".content i");
-    close.addEventListener("click", ()=> {
-    content.classList.remove('active');
-    container.classList.remove("blur");
-})    
+
+    
+hapusPopup = () => {
+  const close = document.querySelector(".content i");
+       close.addEventListener("click", ()=> {
+       content.classList.remove('active');
+       container.classList.remove("blur");
+})
+}
 
 //  content.classList.add('active');
 //       container.classList.add('blur');

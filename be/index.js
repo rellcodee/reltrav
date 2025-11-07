@@ -1,6 +1,8 @@
-import fs from 'fs';
+
 import http from 'http';
-import querystring from 'querystring';
+import db from './config/database.js';
+import './models/model.js';
+
 
 const server = http.createServer((req, res) => {
 
@@ -18,27 +20,45 @@ res.setHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:5500');
     // setelah semua data diterima
   
     req.on("end", () => {
-      const data = querystring.parse(body); // ubah dari string ke object
+      // const data = querystring.parse(body); // ubah dari string ke object
+      const params = new URLSearchParams(body);
+      const username = params.get("username");
+      const password = params.get("password");
 
-      console.log("Data diterima dari form:", data);
+      db.query(
+        "INSERT INTO usersf (username, password) VALUES (?, ?)",
+        [username, password],
+        (err) => {
+          if (err) {    
+            console.error("Gagal insert data:", err.message);
+            res.writeHead(500, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ message: "Gagal insert data" }));
+          } else {
+            console.log("Data berhasil disimpan!");
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ username, password }));
+          }
+        }
+      )
+      // console.log("Data diterima dari form:", data);
 
-      res.writeHead(200, { "Content-Type": "application/json"});
-      res.end(JSON.stringify({ username: data.username }));
+      // res.writeHead(200, { "Content-Type": "application/json"});
+      // res.end(JSON.stringify({ username: data.username, password: data.password }));
 
       // cek path db
-    if(!fs.existsSync('./db')){
-      fs.mkdirSync('./db');
-    }
-    const filePath = './db/data.json';
+    // if(!fs.existsSync('./mamat')){
+    //   fs.mkdirSync('./mamat');
+    // }
+    // const filePath = './mamat/din.json';
     
-    if(!fs.existsSync(filePath)){
-      fs.writeFileSync(filePath, "[]");
-    }
-    let user = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    // if(!fs.existsSync(filePath)){
+    //   fs.writeFileSync(filePath, "[]");
+    // }
+    // let user = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
    
-    // simpan data ke file
-    user.push(data);
-    fs.writeFileSync(filePath, JSON.stringify(user, null, 1));
+    // // simpan data ke file
+    // user.push(data);
+    // fs.writeFileSync(filePath, JSON.stringify(user, null, 1));
     
     });
 
